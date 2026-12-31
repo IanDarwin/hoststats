@@ -4,8 +4,9 @@ A simple widget showing which nethosts are up or down.
 Should run on any desktop OS with a Java SDK available
 and a `ping` command on your PATH.
 
-Create a plain text file with the hostnames,
-in the order you want them displayed.
-The name has to be `.hoststats` in your home directory.
+== Configuration
+
+Create a plain text file called `.hoststats` in your home directory.
+This file lists the hostnames, in the order you want them displayed.
 
 The `Makefile` installation is a bit specific to my environment.
