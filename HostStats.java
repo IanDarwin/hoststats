@@ -1,3 +1,5 @@
+package com.darwinsys.hoststats;
+
 import java.awt.*;
 import java.awt.FontMetrics;
 import java.awt.event.*;
