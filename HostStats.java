@@ -1,4 +1,5 @@
 import java.awt.*;
+import java.awt.FontMetrics;
 import java.awt.event.*;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -99,6 +100,7 @@ public class HostStats {
     }
 
     private static void createAndShow(Config config) {
+        JFrame frame = new JFrame("hoststats");
         JPanel list = new JPanel();
         list.setLayout(new BoxLayout(list, BoxLayout.Y_AXIS));
         list.setBorder(BorderFactory.createEmptyBorder(8, 12, 8, 12));
@@ -114,6 +116,10 @@ public class HostStats {
         footer.setBorder(BorderFactory.createEmptyBorder(4, 12, 6, 12));
         DateTimeFormatter clock = DateTimeFormatter.ofPattern("HH:mm:ss");
 
+        // Used to find longest text so we can fit the main frame
+        FontMetrics fm = list.getFontMetrics(list.getFont());
+
+        int width = 0;
         for (String host : config.hosts()) {
             // Host name on the left of the box; clicks are ignored.
             JCheckBox box = new JCheckBox(host) {
@@ -128,6 +134,10 @@ public class HostStats {
             box.setAlignmentX(Component.RIGHT_ALIGNMENT);
             list.add(box);
 
+		    // Use FontMetrics to get the width of the hostname.
+		    int advance = fm.stringWidth(host);
+            width = Math.max(width, advance);
+
             // Fixed delay: a slow ping never overlaps the next one for this host.
             scheduler.scheduleWithFixedDelay(() -> {
                 boolean up = ping(host);
@@ -136,7 +146,7 @@ public class HostStats {
                     box.setIcon(new StatusIcon(up));
                     box.setSelected(up);
                     box.setToolTipText((up ? "Up" : "No response") + " at " + now);
-                    footer.setText("Last check " + now + ", every " + config.interval() + " s");
+                    footer.setText(now + "/" + config.interval());
                 });
             }, 0, config.interval(), TimeUnit.SECONDS);
         }
@@ -144,7 +154,6 @@ public class HostStats {
         JPanel top = new JPanel(new BorderLayout());
         top.add(list, BorderLayout.NORTH); // keeps rows packed at the top
 
-        JFrame frame = new JFrame("hoststats");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.add(new JScrollPane(top), BorderLayout.CENTER);
         frame.add(footer, BorderLayout.SOUTH);
@@ -152,7 +161,7 @@ public class HostStats {
         Dimension size = frame.getSize();
 		// XXX minHeight and (minWidth) should be based on font metrics.
 		int minHeight = 40 * config.hosts().size();
-        frame.setSize(Math.max(size.width, 400), Math.min(minHeight, 700));
+        frame.setSize(Math.max(size.width, width), Math.min(minHeight, 700));
         frame.setLocationByPlatform(true);
         frame.setVisible(true);
     }
