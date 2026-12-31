@@ -1,3 +1,5 @@
 *.class
 *.jar
 out
+hoststats.iml
+.idea
